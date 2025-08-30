@@ -1,0 +1,32 @@
+name: TACCELiOS
+options:
+  minimumXcodeGenVersion: 2.25.0
+targets:
+  TACCELiOS:
+    type: application
+    platform: iOS
+    sources:
+      - path: TACCELiOS/App
+      - path: TACCELiOS/Bridging
+      - path: TACCELiOS/DSP
+      - path: TACCELiOS/Config
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.taccel.app
+      CODE_SIGN_STYLE: Automatic
+      DEVELOPMENT_TEAM: ""
+      SWIFT_VERSION: 5.0
+      SWIFT_OBJC_BRIDGING_HEADER: TACCELiOS/Config/TACCELiOS-Bridging-Header.h
+      HEADER_SEARCH_PATHS: $(SRCROOT)/TACCELiOS/DSP
+      CLANG_CXX_LANGUAGE_STANDARD: gnu++17
+      CLANG_CXX_LIBRARY: libc++
+      IPHONEOS_DEPLOYMENT_TARGET: 15.0
+    info:
+      path: TACCELiOS/Info.plist
+      properties:
+        CFBundleName: TACCELiOS
+        CFBundleIdentifier: $(PRODUCT_BUNDLE_IDENTIFIER)
+        CFBundleShortVersionString: 1.0
+        CFBundleVersion: 1
+        UILaunchScreen: {}
+        UIApplicationSupportsIndirectInputEvents: true
+
