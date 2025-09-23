@@ -16,6 +16,7 @@ struct ContentView: View {
     @State private var selectedURL: URL?
     @State private var nowPlayingItem: PlaylistItem?
     @State private var showNowPlaying: Bool = false
+    @State private var sampleAudios: [SampleAudio] = SampleAudioProvider.load()
 
     var body: some View {
         VStack(spacing: 16) {
@@ -55,6 +56,22 @@ struct ContentView: View {
                             .font(.footnote)
                             .foregroundColor(.secondary)
                     }
+                }
+
+                if !sampleAudios.isEmpty {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Bundled Sample Audio")
+                            .font(.title3)
+                            .bold()
+                        ForEach(sampleAudios) { sample in
+                            SampleAudioRow(
+                                sample: sample,
+                                analyze: { analyzeSample(sample) },
+                                addToPlaylist: { addSampleToPlaylist(sample) }
+                            )
+                        }
+                    }
+                    .padding(.vertical, 4)
                 }
 
                 if let res = offline.lastResult {
@@ -228,6 +245,16 @@ struct ContentView: View {
 }
 // MARK: - Now Playing helpers
 extension ContentView {
+    private func analyzeSample(_ sample: SampleAudio) {
+        selectedURL = sample.url
+        offline.analyze(url: sample.url, saveJSON: true)
+    }
+
+    private func addSampleToPlaylist(_ sample: SampleAudio) {
+        let analysis = (selectedURL == sample.url) ? offline.lastResult : nil
+        playlist.add(url: sample.url, analysis: analysis, allowDuplicates: false)
+    }
+
     private func prepareNowPlaying(_ item: PlaylistItem) {
         do { try player.load(url: item.url) } catch { print("Load error: \(error)"); return }
         if let a = item.analysis {
@@ -249,6 +276,31 @@ extension ContentView {
         guard let current = nowPlayingItem, let idx = playlist.items.firstIndex(of: current) else { return }
         let prevIdx = (idx - 1 + playlist.items.count) % max(playlist.items.count, 1)
         if playlist.items.indices.contains(prevIdx) { prepareNowPlaying(playlist.items[prevIdx]) }
+    }
+}
+
+private struct SampleAudioRow: View {
+    let sample: SampleAudio
+    let analyze: () -> Void
+    let addToPlaylist: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(sample.title)
+                .font(.headline)
+            HStack(spacing: 12) {
+                Button("Analyze") { analyze() }
+                    .buttonStyle(.borderedProminent)
+                Button("Add to Playlist") { addToPlaylist() }
+                    .buttonStyle(.bordered)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(12)
+        .background(
+            RoundedRectangle(cornerRadius: 12)
+                .fill(Color(.secondarySystemBackground))
+        )
     }
 }
 

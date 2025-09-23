@@ -10,6 +10,8 @@ targets:
       - path: TACCELiOS/Bridging
       - path: TACCELiOS/DSP
       - path: TACCELiOS/Config
+    resources:
+      - path: TACCELiOS/Resources
     settings:
       PRODUCT_BUNDLE_IDENTIFIER: com.taccel.app
       CODE_SIGN_STYLE: Automatic
